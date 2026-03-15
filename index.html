@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Dashboard - النظام المتكامل</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Glassmorphism Effects */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animated Background */
+        .bg-animated {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Neon Glow */
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Page Transitions */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* Custom Checkbox */
+        .custom-checkbox:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        /* Smooth Transitions */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .has-tooltip:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Table Styles */
+        .data-table th {
+            background: rgba(30, 41, 59, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        /* Kanban Board */
+        .kanban-column {
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .kanban-card {
+            cursor: move;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .kanban-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .kanban-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        /* Calendar */
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .calendar-day:hover:not(.empty) {
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 50%;
+        }
+        .calendar-day.active {
+            background: #3b82f6;
+            border-radius: 50%;
+            color: white;
+        }
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: #60a5fa;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-animated text-slate-200 font-sans overflow-x-hidden">
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen flex">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed right-0 top-0 h-full w-72 glass z-50 transform transition-transform duration-300 translate-x-0 lg:translate-x-0 border-l border-slate-700/50 overflow-y-auto">
+            <!-- Logo -->
+            <div class="p-6 border-b border-slate-700/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg neon-glow">
+                        <i class="fas fa-layer-group text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold gradient-text">SaaS Dashboard</h1>
+                        <p class="text-xs text-slate-400">لوحة التحكم المتقدمة</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="p-4 space-y-2">
+                <!-- Main Menu -->
+                <div class="mb-6">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-4">القائمة الرئيسية</p>
+                    
+                    <a href="#" onclick="showPage('home')" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 transition-all-300 group" data-page="home">
+                        <i class="fas fa-home w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">الرئيسية</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('analytics')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="analytics">
+                        <i class="fas fa-chart-line w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">التحليلات</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('customers')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="customers">
+                        <i class="fas fa-users w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">العملاء</span>
+                        <span class="mr-auto text-xs bg-slate-700 px-2 py-1 rounded-full text-slate-300">1.2k</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('sales')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="sales">
+                        <i class="fas fa-shopping-cart w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">المبيعات</span>
+                    </a>
+                </div>
+
+                <!-- Management -->
+                <div class="mb-6">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-4">الإدارة</p>
+                    
+                    <a href="#" onclick="showPage('projects')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group" data-page="projects">
+                        <i class="fas fa-folder-open w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">المشاريع</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('tasks')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="tasks">
+                        <i class="fas fa-tasks w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">المهام</span>
+                        <span class="mr-auto w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    </a>
+
+                    <a href="#" onclick="showPage('calendar')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="calendar">
+                        <i class="fas fa-calendar-alt w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">الجدولة</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('team')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="team">
+                        <i class="fas fa-user-friends w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">الفريق</span>
+                    </a>
+                </div>
+
+                <!-- Settings -->
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-4">الإعدادات</p>
+                    
+                    <a href="#" onclick="showPage('settings')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group" data-page="settings">
+                        <i class="fas fa-cog w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">الإعدادات</span>
+                    </a>
+
+                    <a href="#" onclick="showPage('help')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all-300 group mt-2" data-page="help">
+                        <i class="fas fa-question-circle w-5 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="font-medium">المساعدة</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- User Profile Mini -->
+            <div class="p-4 border-t border-slate-700/50 glass mt-auto">
+                <div class="flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="User" class="w-10 h-10 rounded-full border-2 border-blue-500/30">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-200 truncate">أحمد محمد</p>
+                        <p class="text-xs text-slate-400 truncate">مدير النظام</p>
+                    </div>
+                    <button onclick="logout()" class="text-slate-400 hover:text-white transition-colors">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 mr-0 lg:mr-72 transition-all duration-300 min-h-screen">
+            
+            <!-- Top Header -->
+            <header class="sticky top-0 z-40 glass border-b border-slate-700/50 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <!-- Right: Toggle & Search -->
+                    <div class="flex items-center gap-4">
+                        <button id="sidebarToggle" class="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800/50 transition-all">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+
+                        <div class="relative hidden md:block">
+                            <input type="text" id="globalSearch" placeholder="بحث في النظام..." class="w-64 bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2.5 pr-10 text-sm text-slate-200 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-slate-500">
+                            <i class="fas fa-search absolute right-3.5 top-3 text-slate-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- Left: Actions -->
+                    <div class="flex items-center gap-3">
+                        <button class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all relative has-tooltip">
+                            <i class="fas fa-globe"></i>
+                        </button>
+
+                        <button class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all relative has-tooltip" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                        </button>
+
+                        <button class="hidden sm:flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-blue-600/30" onclick="openModal('quickActionModal')">
+                            <i class="fas fa-plus"></i>
+                            <span class="text-sm font-medium">جديد</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content Container -->
+            <div class="p-6 space-y-6" id="pageContainer">
+                
+                <!-- ==================== HOME PAGE ==================== -->
+                <div id="home" class="page-section active">
+                    <!-- Welcome Section -->
+                    <div class="glass-card rounded-2xl p-6 relative overflow-hidden animate-fade-in">
+                        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-l from-blue-600/10 to-transparent pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white mb-2">مرحباً بعودتك، أحمد! 👋</h2>
+                                <p class="text-slate-400">لديك <span class="text-blue-400 font-semibold">3</span> مهام جديدة و <span class="text-purple-400 font-semibold">5</span> إشعارات غير مقروءة</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                                    <i class="fas fa-download ml-2"></i>
+                                    تحميل التقرير
+                                </button>
+                                <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm shadow-lg shadow-blue-600/30">
+                                    <i class="fas fa-share-alt ml-2"></i>
+                                    مشاركة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden group hover:scale-[1.02] transition-all-300 cursor-pointer">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-blue-500/20 transition-all"></div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-slate-400 text-sm mb-1">إجمالي الإيرادات</p>
+                                    <h3 class="text-2xl font-bold text-white">$48,294</h3>
+                                    <p class="text-emerald-400 text-xs mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>+12.5% من الشهر الماضي</span>
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                    <i class="fas fa-dollar-sign text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 w-full bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500 w-3/4 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden group hover:scale-[1.02] transition-all-300 cursor-pointer">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-purple-500/20 transition-all"></div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-slate-400 text-sm mb-1">المستخدمين النشطين</p>
+                                    <h3 class="text-2xl font-bold text-white">2,450</h3>
+                                    <p class="text-emerald-400 text-xs mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>+8.2% هذا الأسبوع</span>
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                                    <i class="fas fa-users text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 w-full bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-purple-500 w-4/5 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden group hover:scale-[1.02] transition-all-300 cursor-pointer">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-amber-500/20 transition-all"></div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-slate-400 text-sm mb-1">طلبات جديدة</p>
+                                    <h3 class="text-2xl font-bold text-white">156</h3>
+                                    <p class="text-rose-400 text-xs mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-down"></i>
+                                        <span>-2.4% من الأمس</span>
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                                    <i class="fas fa-shopping-bag text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 w-full bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-500 w-3/5 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden group hover:scale-[1.02] transition-all-300 cursor-pointer">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-emerald-500/20 transition-all"></div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-slate-400 text-sm mb-1">معدل الرضا</p>
+                                    <h3 class="text-2xl font-bold text-white">98.5%</h3>
+                                    <p class="text-emerald-400 text-xs mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>+4.1% تحسن</span>
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                    <i class="fas fa-heart text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 w-full bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 w-[98.5%] rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">تحليل الأداء</h3>
+                                    <p class="text-sm text-slate-400">إحصائيات المبيعات والإيرادات</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 text-xs font-medium border border-blue-500/30">سنوي</button>
+                                    <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800/50 text-xs font-medium transition-all">شهري</button>
+                                    <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800/50 text-xs font-medium transition-all">أسبوعي</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="mainChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="mb-6">
+                                <h3 class="text-lg font-bold text-white">توزيع المصادر</h3>
+                                <p class="text-sm text-slate-400">مصادر الزيارات والتحويلات</p>
+                            </div>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                            <div class="mt-4 space-y-3">
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                        <span class="text-slate-300">مباشر</span>
+                                    </div>
+                                    <span class="text-white font-semibold">45%</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                                        <span class="text-slate-300">وسائل التواصل</span>
+                                    </div>
+                                    <span class="text-white font-semibold">30%</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                                        <span class="text-slate-300">الإحالات</span>
+                                    </div>
+                                    <span class="text-white font-semibold">25%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-white">أحدث الطلبات</h3>
+                                <button class="text-blue-400 text-sm hover:text-blue-300 transition-colors" onclick="showPage('sales')">عرض الكل</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="text-right border-b border-slate-700/50">
+                                            <th class="pb-3 text-slate-400 font-medium text-sm">العميل</th>
+                                            <th class="pb-3 text-slate-400 font-medium text-sm">المنتج</th>
+                                            <th class="pb-3 text-slate-400 font-medium text-sm">المبلغ</th>
+                                            <th class="pb-3 text-slate-400 font-medium text-sm">الحالة</th>
+                                            <th class="pb-3 text-slate-400 font-medium text-sm">التاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm">
+                                        <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                            <td class="py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="https://i.pravatar.cc/150?img=32" class="w-8 h-8 rounded-full border border-slate-600">
+                                                    <span class="text-slate-200 font-medium">سارة أحمد</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 text-slate-300">خطة احترافية</td>
+                                            <td class="py-4 text-white font-semibold">$299</td>
+                                            <td class="py-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">مكتمل</span></td>
+                                            <td class="py-4 text-slate-400">منذ 2 ساعة</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                            <td class="py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="https://i.pravatar.cc/150?img=45" class="w-8 h-8 rounded-full border border-slate-600">
+                                                    <span class="text-slate-200 font-medium">محمد علي</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 text-slate-300">خطة أساسية</td>
+                                            <td class="py-4 text-white font-semibold">$99</td>
+                                            <td class="py-4"><span class="px-2 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400 border border-amber-500/30">قيد المعالجة</span></td>
+                                            <td class="py-4 text-slate-400">منذ 4 ساعات</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                            <td class="py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="https://i.pravatar.cc/150?img=12" class="w-8 h-8 rounded-full border border-slate-600">
+                                                    <span class="text-slate-200 font-medium">فاطمة حسن</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 text-slate-300">خطة مؤسسات</td>
+                                            <td class="py-4 text-white font-semibold">$899</td>
+                                            <td class="py-4"><span class="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400 border border-blue-500/30">جديد</span></td>
+                                            <td class="py-4 text-slate-400">منذ 6 ساعات</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-white">المهام اليومية</h3>
+                                <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded-lg">3 متبقية</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-800/30 border border-slate-700/50 hover:border-blue-500/30 transition-all group">
+                                    <input type="checkbox" class="custom-checkbox mt-1 w-5 h-5 rounded border-slate-600 bg-slate-800/50 cursor-pointer accent-blue-500">
+                                    <div class="flex-1">
+                                        <p class="text-slate-200 font-medium group-hover:text-blue-400 transition-colors">مراجعة التقرير الشهري</p>
+                                        <p class="text-xs text-slate-500 mt-1">10:00 صباحاً • عالي الأهمية</p>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-red-500 mt-2"></span>
+                                </div>
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-800/30 border border-slate-700/50 hover:border-blue-500/30 transition-all group">
+                                    <input type="checkbox" class="custom-checkbox mt-1 w-5 h-5 rounded border-slate-600 bg-slate-800/50 cursor-pointer accent-blue-500">
+                                    <div class="flex-1">
+                                        <p class="text-slate-200 font-medium group-hover:text-blue-400 transition-colors">اجتماع مع الفريق</p>
+                                        <p class="text-xs text-slate-500 mt-1">2:00 مساءً • متوسط</p>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 mt-2"></span>
+                                </div>
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-800/30 border border-slate-700/50 hover:border-blue-500/30 transition-all group">
+                                    <input type="checkbox" checked class="custom-checkbox mt-1 w-5 h-5 rounded border-slate-600 bg-slate-800/50 cursor-pointer accent-blue-500">
+                                    <div class="flex-1">
+                                        <p class="text-slate-400 font-medium line-through">تحديث قاعدة البيانات</p>
+                                        <p class="text-xs text-slate-600 mt-1">مكتمل • 9:00 صباحاً</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-400 hover:border-blue-500 hover:text-blue-400 transition-all flex items-center justify-center gap-2 text-sm" onclick="openModal('addTaskModal')">
+                                <i class="fas fa-plus"></i>
+                                إضافة مهمة جديدة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== ANALYTICS PAGE ==================== -->
+                <div id="analytics" class="page-section">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">التحليلات المتقدمة</h2>
+                            <p class="text-slate-400">تقارير وإحصائيات مفصلة</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <select class="bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                                <option>آخر 30 يوم</option>
+                                <option>آخر 3 أشهر</option>
+                                <option>آخر 6 أشهر</option>
+                                <option>هذا العام</option>
+                            </select>
+                            <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm">
+                                <i class="fas fa-file-export ml-2"></i>
+                                تصدير
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="text-lg font-bold text-white mb-4">معدل التحويل</h3>
+                            <div class="chart-container">
+                                <canvas id="conversionChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="text-lg font-bold text-white mb-4">المستخدمين حسب الجهاز</h3>
+                            <div class="chart-container">
+                                <canvas id="deviceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 mb-6">
+                        <h3 class="text-lg font-bold text-white mb-4">الإيرادات الشهرية</h3>
+                        <div class="chart-container" style="height: 400px;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Table -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4">مؤشرات الأداء الرئيسية</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full data-table">
+                                <thead>
+                                    <tr class="text-right border-b border-slate-700/50">
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">المؤشر</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">القيمة الحالية</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">التغيير</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">الهدف</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-200 font-medium">معدل الاحتفاظ بالعملاء</td>
+                                        <td class="p-4 text-white">85.4%</td>
+                                        <td class="p-4 text-emerald-400">+2.1%</td>
+                                        <td class="p-4 text-slate-400">80%</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">ممتاز</span></td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-200 font-medium">متوسط قيمة الطلب</td>
+                                        <td class="p-4 text-white">$245</td>
+                                        <td class="p-4 text-emerald-400">+5.3%</td>
+                                        <td class="p-4 text-slate-400">$200</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">ممتاز</span></td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-200 font-medium">معدل الارتداد</td>
+                                        <td class="p-4 text-white">32.1%</td>
+                                        <td class="p-4 text-rose-400">+1.2%</td>
+                                        <td class="p-4 text-slate-400">< 30%</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400">يحتاج تحسين</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-200 font-medium">وقت التفاعل</td>
+                                        <td class="p-4 text-white">4m 32s</td>
+                                        <td class="p-4 text-emerald-400">+12%</td>
+                                        <td class="p-4 text-slate-400">3m 00s</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">ممتاز</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== CUSTOMERS PAGE ==================== -->
+                <div id="customers" class="page-section">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">إدارة العملاء</h2>
+                            <p class="text-slate-400">قاعدة بيانات العملاء والمستخدمين</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                                <i class="fas fa-filter ml-2"></i>
+                                تصفية
+                            </button>
+                            <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm" onclick="openModal('addCustomerModal')">
+                                <i class="fas fa-plus ml-2"></i>
+                                عميل جديد
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Customers Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="glass-card rounded-xl p-4 text-center">
+                            <h4 class="text-2xl font-bold text-white">1,245</h4>
+                            <p class="text-sm text-slate-400">إجمالي العملاء</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-4 text-center">
+                            <h4 class="text-2xl font-bold text-emerald-400">892</h4>
+                            <p class="text-sm text-slate-400">نشط</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-4 text-center">
+                            <h4 class="text-2xl font-bold text-amber-400">234</h4>
+                            <p class="text-sm text-slate-400">في الفترة التجريبية</p>
+                        </div>
+                        <div class="glass-card rounded-xl p-4 text-center">
+                            <h4 class="text-2xl font-bold text-rose-400">119</h4>
+                            <p class="text-sm text-slate-400">غير نشط</p>
+                        </div>
+                    </div>
+
+                    <!-- Customers Table -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="relative">
+                                <input type="text" placeholder="بحث عن عميل..." class="w-64 bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2 pr-10 text-sm text-slate-200 focus:outline-none focus:border-blue-500/50">
+                                <i class="fas fa-search absolute right-3 top-2.5 text-slate-500"></i>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="p-2 rounded-lg text-slate-400 hover:bg-slate-800/50"><i class="fas fa-th-large"></i></button>
+                                <button class="p-2 rounded-lg bg-slate-800/50 text-blue-400"><i class="fas fa-list"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full data-table">
+                                <thead>
+                                    <tr class="text-right border-b border-slate-700/50">
+                                        <th class="p-4 text-slate-400 font-medium text-sm">العميل</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">البريد الإلكتروني</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">الخطة</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">الإنفاق</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">الحالة</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">آخر نشاط</th>
+                                        <th class="p-4 text-slate-400 font-medium text-sm">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3">
+                                                <img src="https://i.pravatar.cc/150?img=32" class="w-10 h-10 rounded-full border border-slate-600">
+                                                <div>
+                                                    <p class="text-slate-200 font-medium">سارة أحمد</p>
+                                                    <p class="text-xs text-slate-500">عضو منذ 2023</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4 text-slate-300">sara@example.com</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-purple-500/20 text-purple-400">احترافية</span></td>
+                                        <td class="p-4 text-white font-semibold">$1,299</td>
+                                        <td class="p-4"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block ml-2"></span>نشط</td>
+                                        <td class="p-4 text-slate-400">منذ 2 ساعة</td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 transition-colors mx-1"><i class="fas fa-edit"></i></button>
+                                            <button class="text-slate-400 hover:text-rose-400 transition-colors mx-1"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3">
+                                                <img src="https://i.pravatar.cc/150?img=45" class="w-10 h-10 rounded-full border border-slate-600">
+                                                <div>
+                                                    <p class="text-slate-200 font-medium">محمد علي</p>
+                                                    <p class="text-xs text-slate-500">عضو منذ 2024</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4 text-slate-300">mohamed@example.com</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">أساسية</span></td>
+                                        <td class="p-4 text-white font-semibold">$299</td>
+                                        <td class="p-4"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block ml-2"></span>نشط</td>
+                                        <td class="p-4 text-slate-400">منذ يوم</td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 transition-colors mx-1"><i class="fas fa-edit"></i></button>
+                                            <button class="text-slate-400 hover:text-rose-400 transition-colors mx-1"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3">
+                                                <img src="https://i.pravatar.cc/150?img=12" class="w-10 h-10 rounded-full border border-slate-600">
+                                                <div>
+                                                    <p class="text-slate-200 font-medium">فاطمة حسن</p>
+                                                    <p class="text-xs text-slate-500">عضو منذ 2023</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4 text-slate-300">fatima@example.com</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400">مؤسسات</span></td>
+                                        <td class="p-4 text-white font-semibold">$4,599</td>
+                                        <td class="p-4"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block ml-2"></span>تجريبي</td>
+                                        <td class="p-4 text-slate-400">منذ 3 أيام</td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 transition-colors mx-1"><i class="fas fa-edit"></i></button>
+                                            <button class="text-slate-400 hover:text-rose-400 transition-colors mx-1"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3">
+                                                <img src="https://i.pravatar.cc/150?img=68" class="w-10 h-10 rounded-full border border-slate-600">
+                                                <div>
+                                                    <p class="text-slate-200 font-medium">خالد عمر</p>
+                                                    <p class="text-xs text-slate-500">عضو منذ 2022</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4 text-slate-300">khaled@example.com</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-slate-600 text-slate-300">مجانية</span></td>
+                                        <td class="p-4 text-white font-semibold">$0</td>
+                                        <td class="p-4"><span class="w-2 h-2 rounded-full bg-slate-500 inline-block ml-2"></span>غير نشط</td>
+                                        <td class="p-4 text-slate-400">منذ شهر</td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 transition-colors mx-1"><i class="fas fa-edit"></i></button>
+                                            <button class="text-slate-400 hover:text-rose-400 transition-colors mx-1"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="flex justify-between items-center mt-6">
+                            <p class="text-sm text-slate-400">عرض 1-4 من 1,245 عميل</p>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-800/50 disabled:opacity-50" disabled>السابق</button>
+                                <button class="px-3 py-1 rounded-lg bg-blue-600 text-white">1</button>
+                                <button class="px-3 py-1 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-800/50">2</button>
+                                <button class="px-3 py-1 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-800/50">3</button>
+                                <button class="px-3 py-1 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-800/50">التالي</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SALES PAGE ==================== -->
+                <div id="sales" class="page-section">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">المبيعات والفواتير</h2>
+                            <p class="text-slate-400">إدارة المعاملات المالية</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                                <i class="fas fa-calendar ml-2"></i>
+                                هذا الشهر
+                            </button>
+                            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all text-sm">
+                                <i class="fas fa-plus ml-2"></i>
+                                فاتورة جديدة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sales Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-slate-400 text-sm">إجمالي المبيعات</p>
+                                    <h3 class="text-3xl font-bold text-white mt-2">$48,294</h3>
+                                    <p class="text-emerald-400 text-sm mt-2">+12.5% عن الشهر الماضي</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                    <i class="fas fa-chart-line text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-slate-400 text-sm">الفواتير المعلقة</p>
+                                    <h3 class="text-3xl font-bold text-white mt-2">$12,450</h3>
+                                    <p class="text-amber-400 text-sm mt-2">8 فواتير بانتظار الدفع</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-slate-400 text-sm">المبالغ المستردة</p>
+                                    <h3 class="text-3xl font-bold text-white mt-2">$1,240</h3>
+                                    <p class="text-rose-400 text-sm mt-2">3 عمليات استرداد</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-400">
+                                    <i class="fas fa-undo text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Chart -->
+                    <div class="glass-card rounded-2xl p-6 mb-6">
+                        <h3 class="text-lg font-bold text-white mb-4">تقرير المبيعات اليومية</h3>
+                        <div class="chart-container" style="height: 350px;">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Invoices Table -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-white">آخر الفواتير</h3>
+                            <button class="text-blue-400 text-sm hover:text-blue-300">عرض الكل</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-right border-b border-slate-700/50">
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">رقم الفاتورة</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">العميل</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">التاريخ</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">المبلغ</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">الحالة</th>
+                                        <th class="pb-3 text-slate-400 font-medium text-sm p-4">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-300 font-mono">#INV-2024-001</td>
+                                        <td class="p-4 text-slate-200">شركة التقنية المتقدمة</td>
+                                        <td class="p-4 text-slate-400">2024-03-15</td>
+                                        <td class="p-4 text-white font-semibold">$2,499</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">مدفوع</span></td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-eye"></i></button>
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-300 font-mono">#INV-2024-002</td>
+                                        <td class="p-4 text-slate-200">مؤسسة الإبداع</td>
+                                        <td class="p-4 text-slate-400">2024-03-14</td>
+                                        <td class="p-4 text-white font-semibold">$899</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400">معلق</span></td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-eye"></i></button>
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 text-slate-300 font-mono">#INV-2024-003</td>
+                                        <td class="p-4 text-slate-200">شركة الأفق</td>
+                                        <td class="p-4 text-slate-400">2024-03-13</td>
+                                        <td class="p-4 text-white font-semibold">$3,599</td>
+                                        <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">مدفوع</span></td>
+                                        <td class="p-4">
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-eye"></i></button>
+                                            <button class="text-slate-400 hover:text-blue-400 mx-1"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PROJECTS PAGE ==================== -->
+                <div id="projects" class="page-section">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">المشاريع</h2>
+                            <p class="text-slate-400">إدارة المشاريع والمهام</p>
+                        </div>
+                        <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm" onclick="openModal('addProjectModal')">
+                            <i class="fas fa-plus ml-2"></i>
+                            مشروع جديد
+                        </button>
+                    </div>
+
+                    <!-- Projects Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="glass-card rounded-2xl p-6 hover:border-blue-500/30 transition-all cursor-pointer group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-rocket text-xl"></i>
+                                </div>
+                                <span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-400">نشط</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">تطوير التطبيق الجديد</h3>
+                            <p class="text-sm text-slate-400 mb-4">تطوير نسخة محسنة من التطبيق الرئيسي مع ميزات جديدة</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex -space-x-2 space-x-reverse">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=1" alt="">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=2" alt="">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=3" alt="">
+                                </div>
+                                <span class="text-xs text-slate-400">ينتهي في 15 يوم</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2 mb-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">التقدم</span>
+                                <span class="text-white font-semibold">75%</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 hover:border-purple-500/30 transition-all cursor-pointer group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-paint-brush text-xl"></i>
+                                </div>
+                                <span class="px-2 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400">قيد المراجعة</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">إعادة تصميم الموقع</h3>
+                            <p class="text-sm text-slate-400 mb-4">تحديث شامل لواجهة المستخدم وتجربة المستخدم</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex -space-x-2 space-x-reverse">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=4" alt="">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=5" alt="">
+                                </div>
+                                <span class="text-xs text-slate-400">ينتهي في 5 أيام</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2 mb-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 90%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">التقدم</span>
+                                <span class="text-white font-semibold">90%</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 hover:border-emerald-500/30 transition-all cursor-pointer group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-database text-xl"></i>
+                                </div>
+                                <span class="px-2 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">جديد</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">ترحيل قاعدة البيانات</h3>
+                            <p class="text-sm text-slate-400 mb-4">نقل البيانات إلى الخوادم الجديدة مع تحسين الأداء</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex -space-x-2 space-x-reverse">
+                                    <img class="w-8 h-8 rounded-full border-2 border-slate-800" src="https://i.pravatar.cc/150?img=6" alt="">
+                                </div>
+                                <span class="text-xs text-slate-400">ينتهي في 30 يوم</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2 mb-2">
+                                <div class="bg-emerald-500 h-2 rounded-full" style="width: 25%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span
+                                <!-- ==================== TASKS PAGE (KANBAN BOARD) ==================== -->
+<div id="tasks" class="page-section">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">المهام</h2>
+            <p class="text-slate-400">إدارة المهام باستخدام لوحة Kanban</p>
+        </div>
+        <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm" onclick="openModal('addTaskModal')">
+            <i class="fas fa-plus ml-2"></i>
+            مهمة جديدة
+        </button>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-250px)]">
+        <!-- To Do Column -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700/50">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-slate-500"></span>
+                    للقيام به
+                </h3>
+                <span class="text-xs bg-slate-700 px-2 py-1 rounded-full">3</span>
+            </div>
+            <div class="kanban-column space-y-3 flex-1 overflow-y-auto pr-1">
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400">عالي</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2">تصميم واجهة المستخدم</h4>
+                    <p class="text-xs text-slate-400 mb-3">إنشاء النماذج الأولية للتصميم الجديد</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=1" alt="">
+                        </div>
+                        <span class="text-xs text-slate-500"><i class="far fa-clock ml-1"></i>2 يوم</span>
+                    </div>
+                </div>
+
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-amber-500/20 text-amber-400">متوسط</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2">تحديث التوثيق</h4>
+                    <p class="text-xs text-slate-400 mb-3">كتابة دليل استخدام النظام</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=2" alt="">
+                        </div>
+                        <span class="text-xs text-slate-500"><i class="far fa-clock ml-1"></i>5 أيام</span>
+                    </div>
+                </div>
+
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-blue-500/20 text-blue-400">منخفض</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2">مراجعة الكود</h4>
+                    <p class="text-xs text-slate-400 mb-3">فحص جودة الكود البرمجي</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=3" alt="">
+                        </div>
+                        <span class="text-xs text-slate-500"><i class="far fa-clock ml-1"></i>1 يوم</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700/50">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></span>
+                    قيد التنفيذ
+                </h3>
+                <span class="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full">2</span>
+            </div>
+            <div class="kanban-column space-y-3 flex-1 overflow-y-auto pr-1">
+                <div class="kanban-card glass-card rounded-xl p-4 border border-blue-500/30" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400">عالي</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2">تطوير API جديد</h4>
+                    <p class="text-xs text-slate-400 mb-3">بناء نقاط النهاية للخدمات الجديدة</p>
+                    <div class="w-full bg-slate-700 rounded-full h-1 mb-3">
+                        <div class="bg-blue-500 h-1 rounded-full" style="width: 60%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=4" alt="">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=5" alt="">
+                        </div>
+                        <span class="text-xs text-slate-500"><i class="far fa-clock ml-1"></i>3 أيام</span>
+                    </div>
+                </div>
+
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-amber-500/20 text-amber-400">متوسط</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2">اختبار الأداء</h4>
+                    <p class="text-xs text-slate-400 mb-3">قياس سرعة الاستجابة</p>
+                    <div class="w-full bg-slate-700 rounded-full h-1 mb-3">
+                        <div class="bg-amber-500 h-1 rounded-full" style="width: 40%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=6" alt="">
+                        </div>
+                        <span class="text-xs text-slate-500"><i class="far fa-clock ml-1"></i>4 أيام</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700/50">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    مكتمل
+                </h3>
+                <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-full">5</span>
+            </div>
+            <div class="kanban-column space-y-3 flex-1 overflow-y-auto pr-1">
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50 opacity-75" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400">مكتمل</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-check-circle text-emerald-500"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2 line-through decoration-slate-500">تحليل المتطلبات</h4>
+                    <p class="text-xs text-slate-500 mb-3">تم جمع وتحليل جميع المتطلبات</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=7" alt="">
+                        </div>
+                        <span class="text-xs text-emerald-400"><i class="fas fa-check ml-1"></i>أمس</span>
+                    </div>
+                </div>
+
+                <div class="kanban-card glass-card rounded-xl p-4 border border-slate-700/50 opacity-75" draggable="true">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400">مكتمل</span>
+                        <button class="text-slate-400 hover:text-white"><i class="fas fa-check-circle text-emerald-500"></i></button>
+                    </div>
+                    <h4 class="text-white font-medium mb-2 line-through decoration-slate-500">إعداد البيئة</h4>
+                    <p class="text-xs text-slate-500 mb-3">تجهيز خوادم التطوير</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=8" alt="">
+                        </div>
+                        <span class="text-xs text-emerald-400"><i class="fas fa-check ml-1"></i>منذ 2 يوم</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== CALENDAR PAGE ==================== -->
+<div id="calendar" class="page-section">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">التقويم</h2>
+            <p class="text-slate-400">إدارة المواعيد والاجتماعات</p>
+        </div>
+        <div class="flex gap-3">
+            <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                <i class="fas fa-chevron-right ml-2"></i>
+                الشهر السابق
+            </button>
+            <h3 class="text-xl font-bold text-white px-4">مارس 2024</h3>
+            <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                الشهر التالي
+                <i class="fas fa-chevron-left mr-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Calendar -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+            <div class="grid grid-cols-7 gap-2 mb-4">
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الأحد</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الإثنين</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الثلاثاء</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الأربعاء</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الخميس</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">الجمعة</div>
+                <div class="text-center text-slate-400 text-sm font-medium py-2">السبت</div>
+            </div>
+            <div class="grid grid-cols-7 gap-2" id="calendarGrid">
+                <!-- Calendar days will be generated by JS -->
+                <div class="calendar-day text-slate-500 text-sm py-3">26</div>
+                <div class="calendar-day text-slate-500 text-sm py-3">27</div>
+                <div class="calendar-day text-slate-500 text-sm py-3">28</div>
+                <div class="calendar-day text-slate-500 text-sm py-3">29</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">1</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">2</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">3</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">4</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">5</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">6</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">7</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">8</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">9</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">10</div>
+                <div class="calendar-day active text-white text-sm py-3 font-bold shadow-lg shadow-blue-500/30">15</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">16</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">17</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">18</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">19</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">20</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">21</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">22</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">23</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">24</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">25</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">26</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">27</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg relative has-event">28</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">29</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">30</div>
+                <div class="calendar-day text-white text-sm py-3 hover:bg-slate-800/50 rounded-lg">31</div>
+            </div>
+        </div>
+
+        <!-- Events List -->
+        <div class="glass-card rounded-2xl p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-white">أحداث اليوم</h3>
+                <span class="text-sm text-blue-400">15 مارس</span>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex gap-4 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                    <div class="flex flex-col items-center min-w-[60px]">
+                        <span class="text-lg font-bold text-blue-400">10:00</span>
+                        <span class="text-xs text-slate-400">ص</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-white font-medium mb-1">اجتماع الفريق الأسبوعي</h4>
+                        <p class="text-xs text-slate-400 mb-2">غرفة الاجتماعات الرئيسية</p>
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=1" alt="">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=2" alt="">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=3" alt="">
+                            <span class="w-6 h-6 rounded-full border border-slate-800 bg-slate-700 flex items-center justify-center text-xs text-white">+5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
+                    <div class="flex flex-col items-center min-w-[60px]">
+                        <span class="text-lg font-bold text-purple-400">14:00</span>
+                        <span class="text-xs text-slate-400">م</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-white font-medium mb-1">مراجعة التصميم</h4>
+                        <p class="text-xs text-slate-400 mb-2">عبر Zoom</p>
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=4" alt="">
+                            <img class="w-6 h-6 rounded-full border border-slate-800" src="https://i.pravatar.cc/150?img=5" alt="">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                    <div class="flex flex-col items-center min-w-[60px]">
+                        <span class="text-lg font-bold text-amber-400">16:30</span>
+                        <span class="text-xs text-slate-400">م</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-white font-medium mb-1">مكالمة عميل</h4>
+                        <p class="text-xs text-slate-400 mb-2">شركة التقنية المتقدمة</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-amber-500/20 text-amber-400">
+                            <i class="fas fa-phone ml-1"></i>
+                            هاتفي
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="w-full mt-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm font-medium" onclick="openModal('addEventModal')">
+                <i class="fas fa-plus ml-2"></i>
+                إضافة حدث جديد
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TEAM PAGE ==================== -->
+<div id="team" class="page-section">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">فريق العمل</h2>
+            <p class="text-slate-400">إدارة أعضاء الفريق والصلاحيات</p>
+        </div>
+        <div class="flex gap-3">
+            <button class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all text-sm">
+                <i class="fas fa-envelope ml-2"></i>
+                دعوة فريق
+            </button>
+            <button class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm" onclick="openModal('addMemberModal')">
+                <i class="fas fa-plus ml-2"></i>
+                عضو جديد
+            </button>
+        </div>
+    </div>
+
+    <!-- Team Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="glass-card rounded-xl p-4 text-center">
+            <h4 class="text-2xl font-bold text-white">12</h4>
+            <p class="text-sm text-slate-400">إجمالي الفريق</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center">
+            <h4 class="text-2xl font-bold text-emerald-400">8</h4>
+            <p class="text-sm text-slate-400">نشط الآن</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center">
+            <h4 class="text-2xl font-bold text-blue-400">3</h4>
+            <p class="text-sm text-slate-400">في إجازة</p>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center">
+            <h4 class="text-2xl font-bold text-purple-400">5</h4>
+            <p class="text-sm text-slate-400">مشاريع نشطة</p>
+        </div>
+    </div>
+
+    <!-- Team Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Team Member 1 -->
+        <div class="glass-card rounded-2xl p-6 relative group">
+            <div class="absolute top-4 left-4">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-800"></span>
+            </div>
+            <div class="flex flex-col items-center text-center">
+                <div class="relative mb-4">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-20 h-20 rounded-full border-4 border-slate-700 group-hover:border-blue-500 transition-all">
+                    <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-3 py-1 rounded-full">
+                        مدير
+                    </div>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">أحمد محمد</h3>
+                <p class="text-sm text-slate-400 mb-4">مدير المشروع</p>
+                
+                <div class="flex gap-2 mb-4">
+                    <span class="px-2 py-1 rounded text-xs bg-blue-500/20 text-blue-400">تطوير</span>
+                    <span class="px-2 py-1 rounded text-xs bg-purple-500/20 text-purple-400">تصميم</span>
+                </div>
+
+                <div class="w-full grid grid-cols-3 gap-2 text-center text-xs mb-4">
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">8</p>
+                        <p class="text-slate-500">مهام</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">3</p>
+                        <p class="text-slate-500">مشاريع</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">98%</p>
+                        <p class="text-slate-500">أداء</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full">
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-blue-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-blue-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-blue-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-video"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Member 2 -->
+        <div class="glass-card rounded-2xl p-6 relative group">
+            <div class="absolute top-4 left-4">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-800 animate-pulse"></span>
+            </div>
+            <div class="flex flex-col items-center text-center">
+                <div class="relative mb-4">
+                    <img src="https://i.pravatar.cc/150?img=5" class="w-20 h-20 rounded-full border-4 border-slate-700 group-hover:border-purple-500 transition-all">
+                    <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white text-xs px-3 py-1 rounded-full">
+                        مطور
+                    </div>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">سارة أحمد</h3>
+                <p class="text-sm text-slate-400 mb-4">مطورة Full Stack</p>
+                
+                <div class="flex gap-2 mb-4">
+                    <span class="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400">React</span>
+                    <span class="px-2 py-1 rounded text-xs bg-blue-500/20 text-blue-400">Node.js</span>
+                </div>
+
+                <div class="w-full grid grid-cols-3 gap-2 text-center text-xs mb-4">
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">12</p>
+                        <p class="text-slate-500">مهام</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">5</p>
+                        <p class="text-slate-500">مشاريع</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">96%</p>
+                        <p class="text-slate-500">أداء</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full">
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-purple-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-purple-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-purple-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-video"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Member 3 -->
+        <div class="glass-card rounded-2xl p-6 relative group">
+            <div class="absolute top-4 left-4">
+                <span class="w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-800"></span>
+            </div>
+            <div class="flex flex-col items-center text-center">
+                <div class="relative mb-4">
+                    <img src="https://i.pravatar.cc/150?img=9" class="w-20 h-20 rounded-full border-4 border-slate-700 group-hover:border-amber-500 transition-all">
+                    <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-amber-600 text-white text-xs px-3 py-1 rounded-full">
+                        مصمم
+                    </div>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">خالد عمر</h3>
+                <p class="text-sm text-slate-400 mb-4">مصمم UI/UX</p>
+                
+                <div class="flex gap-2 mb-4">
+                    <span class="px-2 py-1 rounded text-xs bg-pink-500/20 text-pink-400">Figma</span>
+                    <span class="px-2 py-1 rounded text-xs bg-purple-500/20 text-purple-400">Adobe</span>
+                </div>
+
+                <div class="w-full grid grid-cols-3 gap-2 text-center text-xs mb-4">
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">6</p>
+                        <p class="text-slate-500">مهام</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">2</p>
+                        <p class="text-slate-500">مشاريع</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-2">
+                        <p class="text-white font-bold">94%</p>
+                        <p class="text-slate-500">أداء</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full">
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-amber-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-amber-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="flex-1 py-2 rounded-lg bg-slate-800/50 text-slate-300 hover:bg-amber-600 hover:text-white transition-all text-sm">
+                        <i class="fas fa-video"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Member Card -->
+        <div class="glass-card rounded-2xl p-6 border-2 border-dashed border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500/50 hover:bg-slate-800/30 transition-all group min-h-[400px]" onclick="openModal('addMemberModal')">
+            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 group-hover:bg-blue-600 transition-all">
+                <i class="fas fa-plus text-2xl text-slate-400 group-hover:text-white"></i>
+            </div>
+            <p class="text-slate-400 font-medium group-hover:text-white transition-colors">إضافة عضو جديد</p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SETTINGS PAGE ==================== -->
+<div id="settings" class="page-section">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">الإعدادات</h2>
+            <p class="text-slate-400">تخصيص النظام والتفضيلات</p>
+        </div>
+        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all text-sm" onclick="saveSettings()">
+            <i class="fas fa-save ml-2"></i>
+            حفظ التغييرات
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Settings Sidebar -->
+        <div class="glass-card rounded-2xl p-4 h-fit">
+            <nav class="space-y-2">
+                <button class="w-full text-right px-4 py-3 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center gap-3">
+                    <i class="fas fa-user-circle w-5"></i>
+                    <span>الملف الشخصي</span>
+                </button>
+                <button class="w-full text-right px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all flex items-center gap-3">
+                    <i class="fas fa-bell w-5"></i>
+                    <span>الإشعارات</span>
+                </button>
+                <button class="w-full text-right px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all flex items-center gap-3">
+                    <i class="fas fa-shield-alt w-5"></i>
+                    <span>الأمان</span>
+                </button>
+                <button class="w-full text-right px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all flex items-center gap-3">
+                    <i class="fas fa-palette w-5"></i>
+                    <span>المظهر</span>
+                </button>
+                <button class="w-full text-right px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all flex items-center gap-3">
+                    <i class="fas fa-credit-card w-5"></i>
+                    <span>الفوترة</span>
+                </button>
+                <button class="w-full text-right px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 transition-all flex items-center gap-3">
+                    <i class="fas fa-globe w-5"></i>
+                    <span>اللغة والمنطقة</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Profile Settings -->
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <i class="fas fa-user-circle text-blue-400"></i>
+                    المعلومات الشخصية
+                </h3>
+                
+                <div class="flex items-center gap-6 mb-6">
+                    <div class="relative">
+                        <img src="https://i.pravatar.cc/150?img=11" class="w-24 h-24 rounded-full border-4 border-slate-700">
+                        <button class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all">
+                            <i class="fas fa-camera text-xs"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-lg">أحمد محمد</h4>
+                        <p class="text-slate-400 text-sm">مدير النظام</p>
+                        <p class="text-slate-500 text-xs mt-1">انضم منذ يناير 2023</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">الاسم الكامل</label>
+                        <input type="text" value="أحمد محمد" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">البريد الإلكتروني</label>
+                        <input type="email" value="ahmed@example.com" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">رقم الهاتف</label>
+                        <input type="tel" value="+966 50 123 4567" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">المنصب</label>
+                        <input type="text" value="مدير النظام" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <i class="fas fa-bell text-amber-400"></i>
+                    تفضيلات الإشعارات
+                </h3>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-slate-800/30 border border-slate-700/50">
+                        <div>
+                            <p class="text-white font-medium">إشعارات البريد الإلكتروني</p>
+                            <p class="text-xs text-slate-400">استلام إشعارات عبر البريد الإلكتروني</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-slate-800/30 border border-slate-700/50">
+                        <div>
+                            <p class="text-white font-medium">إشعارات سطح المكتب</p>
+                            <p class="text-xs text-slate-400">عرض إشعارات منبثقة في المتصفح</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-slate-800/30 border border-slate-700/50">
+                        <div>
+                            <p class="text-white font-medium">تقرير أسبوعي</p>
+                            <p class="text-xs text-slate-400">إرسال ملخص أسبوعي كل جمعة</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <i class="fas fa-shield-alt text-emerald-400"></i>
+                    الأمان
+                </h3>
+                
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-800/30 border border-slate-700/50">
+                        <div class="flex justify-between items-center mb-3">
+                            <p class="text-white font-medium">تفعيل المصادقة الثنائية</p>
+                            <button class="px-3 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 text-xs border border-emerald-500/30">مفعل</button>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">حسابك محمي بطبقة إضافية من الأمان</p>
+                        <button class="text-sm text-blue-400 hover:text-blue-300">إعدادات المصادقة الثنائية</button>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-800/30 border border-slate-700/50">
+                        <p class="text-white font-medium mb-3">تغيير كلمة المرور</p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <input type="password" placeholder="كلمة المرور الحالية" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                            <input type="password" placeholder="كلمة المرور الجديدة" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                            <input type="password" placeholder="تأكيد كلمة المرور" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== HELP PAGE ==================== -->
+<div id="help" class="page-section">
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-white mb-2">مركز المساعدة</h2>
+        <p class="text-slate-400">كيف يمكننا مساعدتك اليوم؟</p>
+    </div>
+
+    <!-- Search Help -->
+    <div class="max-w-2xl mx-auto mb-8">
+        <div class="relative">
+            <input type="text" placeholder="ابحث عن موضوع أو سؤال..." class="w-full bg-slate-800/50 border border-slate-700 rounded-2xl px-6 py-4 pr-12 text-lg text-slate-200 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder-slate-500">
+            <i class="fas fa-search absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-500 text-xl"></i>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 max-w-4xl mx-auto">
+        <button class="glass-card rounded-xl p-4 text-center hover:border-blue-500/30 transition-all group">
+            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mx-auto mb-3 group-hover:scale-110 transition-transform">
+                <i class="fas fa-book text-xl"></i>
+            </div>
+            <h4 class="text-white font-medium mb-1">التوثيق</h4>
+            <p class="text-xs text-slate-400">أدلة الاستخدام الكاملة</p>
+        </button>
+        <button class="glass-card rounded-xl p-4 text-center hover:border-purple-500/30 transition-all group">
+            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 mx-auto mb-3 group-hover:scale-110 transition-transform">
+                <i class="fas fa-video text-xl"></i>
+            </div>
+            <h4 class="text-white font-medium mb-1">الفيديوهات التعليمية</h4>
+            <p class="text-xs text-slate-400">شروحات مرئية خطوة بخطوة</p>
+        </button>
+        <button class="glass-card rounded-xl p-4 text-center hover:border-emerald-500/30 transition-all group">
+            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto mb-3 group-hover:scale-110 transition-transform">
+                <i class="fas fa-headset text-xl"></i>
+            </div>
+            <h4 class="text-white font-medium mb-1">الدعم المباشر</h4>
+            <p class="text-xs text-slate-400">تواصل مع فريق الدعم</p>
+        </button>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="max-w-3xl mx-auto">
+        <h3 class="text-xl font-bold text-white mb-6">الأسئلة الشائعة</h3>
+        
+        <div class="space-y-4" id="faqContainer">
+            <div class="glass-card rounded-xl overflow-hidden">
+                <button class="w-full px-6 py-4 text-right flex justify-between items-center hover:bg-slate-800/30 transition-all" onclick="toggleFaq(this)">
+                    <span class="text-white font-medium">كيف يمكنني إضافة مستخدم جديد؟</span>
+                    <i class="fas fa-chevron-down text-slate-400 transition-transform"></i>
+                </button>
+                <div class="hidden px-6 pb-4 text-slate-400 text-sm leading-relaxed border-t border-slate-700/50 pt-4">
+                    يمكنك إضافة مستخدم جديد من خلال الذهاب إلى صفحة "الفريق" ثم الضغط على زر "عضو جديد" في الأعلى. قم بملء البيانات المطلوبة وتحديد صلاحيات المستخدم ثم اضغط حفظ.
+                </div>
+            </div>
+
+            <div class="glass-card rounded-xl overflow-hidden">
+                <button class="w-full px-6 py-4 text-right flex justify-between items-center hover:bg-slate-800/30 transition-all" onclick="toggleFaq(this)">
+                    <span class="text-white font-medium">كيف يمكنني تصدير التقارير؟</span>
+                    <i class="fas fa-chevron-down text-slate-400 transition-transform"></i>
+                </button>
+                <div class="hidden px-6 pb-4 text-slate-400 text-sm leading-relaxed border-t border-slate-700/50 pt-4">
+                    اذهب إلى صفحة التحليلات واختر الفترة الزمنية المطلوبة، ثم اضغط على زر "تصدير" في الأعلى. يمكنك اختيار صيغة التصدير (PDF, Excel, CSV).
+                </div>
+            </div>
+
+            <div class="glass-card rounded-xl overflow-hidden">
+                <button class="w-full px-6 py-4 text-right flex justify-between items-center hover:bg-slate-800/30 transition-all" onclick="toggleFaq(this)">
+                    <span class="text-white font-medium">كيف يمكنني تغيير خطة الاشتراك؟</span>
+                    <i class="fas fa-chevron-down text-slate-400 transition-transform"></i>
+                </button>
+                <div class="hidden px-6 pb-4 text-slate-400 text-sm leading-relaxed border-t border-slate-700/50 pt-4">
+                    من الإعدادات اختر "الفوترة" ثم "الخطط". يمكنك ترقية أو تخفيض خطتك في أي وقت. التغييرات ستكون فعالة في بداية الدورة التالية.
+                </div>
+            </div>
+
+            <div class="glass-card rounded-xl overflow-hidden">
+                <button class="w-full px-6 py-4 text-right flex justify-between items-center hover:bg-slate-800/30 transition-all" onclick="toggleFaq(this)">
+                    <span class="text-white font-medium">هل يمكنني استعادة البيانات المحذوفة؟</span>
+                    <i class="fas fa-chevron-down text-slate-400 transition-transform"></i>
+                </button>
+                <div class="hidden px-6 pb-4 text-slate-400 text-sm leading-relaxed border-t border-slate-700/50 pt-4">
+                    نعم، يتم الاحتفاظ بنسخة احتياطية من جميع البيانات لمدة 30 يوم. تواصل مع الدعم الفني لاستعادة أي بيانات محذوفة خلال هذه الفترة.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Support -->
+    <div class="glass-card rounded-2xl p-8 max-w-3xl mx-auto mt-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mx-auto mb-4">
+            <i class="fas fa-comments text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">لم تجد ما تبحث عنه؟</h3>
+        <p class="text-slate-400 mb-6">فريق الدعم جاهز لمساعدتك على مدار الساعة</p>
+        <div class="flex gap-4 justify-center">
+            <button class="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">
+                <i class="fas fa-comment-dots ml-2"></i>
+                دردشة مباشرة
+            </button>
+            <button class="px-6 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">
+                <i class="fas fa-envelope ml-2"></i>
+                إرسال بريد
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Quick Action Modal -->
+<div id="quickActionModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">إنشاء جديد</h3>
+            <button onclick="closeModal('quickActionModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <button class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-blue-500/50 hover:bg-slate-800 transition-all text-center" onclick="closeModal('quickActionModal'); showPage('projects'); openModal('addProjectModal')">
+                <i class="fas fa-folder-plus text-2xl text-blue-400 mb-2"></i>
+                <p class="text-white text-sm">مشروع جديد</p>
+            </button>
+            <button class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-purple-500/50 hover:bg-slate-800 transition-all text-center" onclick="closeModal('quickActionModal'); showPage('tasks'); openModal('addTaskModal')">
+                <i class="fas fa-tasks text-2xl text-purple-400 mb-2"></i>
+                <p class="text-white text-sm">مهمة جديدة</p>
+            </button>
+            <button class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-emerald-500/50 hover:bg-slate-800 transition-all text-center" onclick="closeModal('quickActionModal'); showPage('customers'); openModal('addCustomerModal')">
+                <i class="fas fa-user-plus text-2xl text-emerald-400 mb-2"></i>
+                <p class="text-white text-sm">عميل جديد</p>
+            </button>
+            <button class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-amber-500/50 hover:bg-slate-800 transition-all text-center" onclick="closeModal('quickActionModal'); showPage('calendar'); openModal('addEventModal')">
+                <i class="fas fa-calendar-plus text-2xl text-amber-400 mb-2"></i>
+                <p class="text-white text-sm">حدث جديد</p>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div id="addTaskModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-lg mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">مهمة جديدة</h3>
+            <button onclick="closeModal('addTaskModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form class="space-y-4" onsubmit="event.preventDefault(); closeModal('addTaskModal'); showNotification('تم إضافة المهمة بنجاح');">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">عنوان المهمة</label>
+                <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" placeholder="أدخل عنوان المهمة..." required>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">الوصف</label>
+                <textarea class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 h-24 resize-none" placeholder="وصف المهمة..."></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الأولوية</label>
+                    <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                        <option value="high">عالية</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">تاريخ الاستحقاق</label>
+                    <input type="date" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">المسؤول</label>
+                <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    <option>أحمد محمد</option>
+                    <option>سارة أحمد</option>
+                    <option>خالد عمر</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addTaskModal')" class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">إلغاء</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">إضافة المهمة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Customer Modal -->
+<div id="addCustomerModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-lg mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">عميل جديد</h3>
+            <button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form class="space-y-4" onsubmit="event.preventDefault(); closeModal('addCustomerModal'); showNotification('تم إضافة العميل بنجاح');">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الاسم الأول</label>
+                    <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الاسم الأخير</label>
+                    <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">البريد الإلكتروني</label>
+                <input type="email" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">رقم الهاتف</label>
+                <input type="tel" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">الخطة</label>
+                <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    <option>أساسية</option>
+                    <option>احترافية</option>
+                    <option>مؤسسات</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addCustomerModal')" class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">إلغاء</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">إضافة العميل</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Project Modal -->
+<div id="addProjectModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-lg mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">مشروع جديد</h3>
+            <button onclick="closeModal('addProjectModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form class="space-y-4" onsubmit="event.preventDefault(); closeModal('addProjectModal'); showNotification('تم إضافة المشروع بنجاح');">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">اسم المشروع</label>
+                <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" placeholder="اسم المشروع..." required>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">الوصف</label>
+                <textarea class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 h-24 resize-none" placeholder="وصف المشروع..."></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">تاريخ البدء</label>
+                    <input type="date" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">تاريخ الانتهاء</label>
+                    <input type="date" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">أعضاء الفريق</label>
+                <div class="flex gap-2 flex-wrap p-3 bg-slate-800/50 border border-slate-700 rounded-xl">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">أحمد</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">سارة</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">خالد</span>
+                    </label>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addProjectModal')" class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">إلغاء</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">إنشاء المشروع</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="addEventModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-lg mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">حدث جديد</h3>
+            <button onclick="closeModal('addEventModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form class="space-y-4" onsubmit="event.preventDefault(); closeModal('addEventModal'); showNotification('تم إضافة الحدث بنجاح');">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">عنوان الحدث</label>
+                <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" placeholder="عنوان الحدث..." required>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">التاريخ</label>
+                    <input type="date" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الوقت</label>
+                    <input type="time" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">النوع</label>
+                <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    <option>اجتماع</option>
+                    <option>
+                                            <option>مكالمة</option>
+                    <option>موعد</option>
+                    <option>مهمة</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">المشاركون</label>
+                <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    <option>فريق التطوير</option>
+                    <option>فريق التصميم</option>
+                    <option>الإدارة</option>
+                    <option>عميل محدد</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addEventModal')" class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">إلغاء</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">إضافة الحدث</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Member Modal -->
+<div id="addMemberModal" class="modal">
+    <div class="modal-content glass-card rounded-2xl p-6 w-full max-w-lg mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-white">عضو جديد</h3>
+            <button onclick="closeModal('addMemberModal')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <form class="space-y-4" onsubmit="event.preventDefault(); closeModal('addMemberModal'); showNotification('تم إرسال الدعوة بنجاح');">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">البريد الإلكتروني</label>
+                <input type="email" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" placeholder="email@example.com" required>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الاسم الأول</label>
+                    <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">الاسم الأخير</label>
+                    <input type="text" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500" required>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">الدور الوظيفي</label>
+                <select class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    <option>مطور</option>
+                    <option>مصمم</option>
+                    <option>مدير مشروع</option>
+                    <option>محلل أعمال</option>
+                    <option>مدير نظام</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">الصلاحيات</label>
+                <div class="space-y-2 p-3 bg-slate-800/50 border border-slate-700 rounded-xl">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">قراءة البيانات</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">تعديل المشاريع</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">حذف البيانات</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-blue-600">
+                        <span class="text-sm text-slate-300">إدارة الفريق</span>
+                    </label>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal('addMemberModal')" class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800/50 transition-all">إلغاء</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all">إرسال الدعوة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Notifications Panel -->
+<div id="notificationsPanel" class="fixed top-20 left-6 w-80 glass-card rounded-2xl p-4 z-50 transform -translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex justify-between items-center mb-4 border-b border-slate-700/50 pb-3">
+        <h4 class="font-bold text-white">الإشعارات</h4>
+        <button onclick="toggleNotifications()" class="text-slate-400 hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="space-y-3 max-h-64 overflow-y-auto">
+        <div class="flex gap-3 p-2 rounded-lg hover:bg-slate-800/50 transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 flex-shrink-0">
+                <i class="fas fa-bell text-sm"></i>
+            </div>
+            <div>
+                <p class="text-sm text-slate-200">طلب جديد من العميل #1234</p>
+                <p class="text-xs text-slate-500">منذ 5 دقائق</p>
+            </div>
+        </div>
+        <div class="flex gap-3 p-2 rounded-lg hover:bg-slate-800/50 transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                <i class="fas fa-check text-sm"></i>
+            </div>
+            <div>
+                <p class="text-sm text-slate-200">تم إكمال المهمة المحددة</p>
+                <p class="text-xs text-slate-500">منذ 30 دقيقة</p>
+            </div>
+        </div>
+        <div class="flex gap-3 p-2 rounded-lg hover:bg-slate-800/50 transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 flex-shrink-0">
+                <i class="fas fa-exclamation text-sm"></i>
+            </div>
+            <div>
+                <p class="text-sm text-slate-200">تنبيه: موعد قريب</p>
+                <p class="text-xs text-slate-500">منذ ساعة</p>
+            </div>
+        </div>
+    </div>
+    <button class="w-full mt-4 py-2 text-sm text-blue-400 hover:text-blue-300 transition-colors border-t border-slate-700/50 pt-3">
+        عرض جميع الإشعارات
+    </button>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-6 left-6 glass-card rounded-xl px-6 py-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+    <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+        <i class="fas fa-check"></i>
+    </div>
+    <span class="text-white font-medium" id="toastMessage">تمت العملية بنجاح</span>
+</div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Global Variables
+        let currentPage = 'home';
+        let sidebarOpen = false;
+        let charts = {};
+
+        // Initialize on Load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            initializeKanban();
+            initializeCalendar();
+            
+            // Mobile sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            
+            sidebarToggle.addEventListener('click', () => {
+                sidebarOpen = !sidebarOpen;
+                if (sidebarOpen) {
+                    sidebar.classList.remove('translate-x-full');
+                    sidebar.classList.add('translate-x-0');
+                } else {
+                    sidebar.classList.add('translate-x-full');
+                    sidebar.classList.remove('translate-x-0');
+                }
+            });
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth < 1024) {
+                    if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target) && sidebarOpen) {
+                        sidebar.classList.add('translate-x-full');
+                        sidebar.classList.remove('translate-x-0');
+                        sidebarOpen = false;
+                    }
+                }
+            });
+
+            // Global search functionality
+            const globalSearch = document.getElementById('globalSearch');
+            globalSearch.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                // Implement search logic here
+                console.log('Searching for:', query);
+            });
+        });
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const selectedPage = document.getElementById(pageId);
+            if (selectedPage) {
+                selectedPage.classList.add('active');
+                currentPage = pageId;
+                
+                // Update navigation active state
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active', 'bg-blue-600/20', 'text-blue-400', 'border-blue-500/30');
+                    item.classList.add('text-slate-400');
+                    
+                    if (item.dataset.page === pageId) {
+                        item.classList.add('active', 'bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+                        item.classList.remove('text-slate-400');
+                    }
+                });
+
+                // Reinitialize charts if on analytics page
+                if (pageId === 'analytics') {
+                    setTimeout(() => initializeAnalyticsCharts(), 100);
+                }
+            }
+
+            // Close mobile sidebar
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.add('translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                sidebarOpen = false;
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // Notifications Toggle
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationsPanel');
+            const isHidden = panel.classList.contains('opacity-0');
+            
+            if (isHidden) {
+                panel.classList.remove('opacity-0', '-translate-x-full', 'pointer-events-none');
+                panel.classList.add('opacity-100', 'translate-x-0', 'pointer-events-auto');
+            } else {
+                panel.classList.add('opacity-0', '-translate-x-full', 'pointer-events-none');
+                panel.classList.remove('opacity-100', 'translate-x-0', 'pointer-events-auto');
+            }
+        }
+
+        // Toast Notification
+        function showNotification(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Main Chart (Home Page)
+            const mainCtx = document.getElementById('mainChart');
+            if (mainCtx) {
+                charts.main = new Chart(mainCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                        datasets: [{
+                            label: 'الإيرادات',
+                            data: [30000, 35000, 32000, 42000, 45000, 48294],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#3b82f6',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }, {
+                            label: 'المبيعات',
+                            data: [20000, 25000, 28000, 30000, 32000, 35000],
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#a855f7',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { family: 'Cairo', size: 12 },
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: 'Cairo' },
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: 'Cairo' }
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
+
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart');
+            if (pieCtx) {
+                charts.pie = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['مباشر', 'وسائل التواصل', 'الإحالات', 'أخرى'],
+                        datasets: [{
+                            data: [45, 30, 15, 10],
+                            backgroundColor: [
+                                '#3b82f6',
+                                '#a855f7',
+                                '#f59e0b',
+                                '#10b981'
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                charts.sales = new Chart(salesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                        datasets: [{
+                            label: 'المبيعات اليومية',
+                            data: [1200, 1900, 1500, 2200, 1800, 2400, 2000],
+                            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)'
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: 'Cairo' }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: 'Cairo' }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize Analytics Charts
+        function initializeAnalyticsCharts() {
+            // Conversion Chart
+            const conversionCtx = document.getElementById('conversionChart');
+            if (conversionCtx && !charts.conversion) {
+                charts.conversion = new Chart(conversionCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'],
+                        datasets: [{
+                            label: 'معدل التحويل',
+                            data: [2.5, 3.2, 4.1, 3.8],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    },
+                                    color: '#64748b'
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#64748b'
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Device Chart
+            const deviceCtx = document.getElementById('deviceChart');
+            if (deviceCtx && !charts.device) {
+                charts.device = new Chart(deviceCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Desktop', 'Mobile', 'Tablet'],
+                        datasets: [{
+                            data: [55, 35, 10],
+                            backgroundColor: ['#3b82f6', '#a855f7', '#f59e0b']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { family: 'Cairo' }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx && !charts.revenue) {
+                charts.revenue = new Chart(revenueCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                        datasets: [{
+                            label: 'الإيرادات 2024',
+                            data: [45000, 48000, 52000, 49000, 55000, 58000, 62000, 59000, 65000, 68000, 72000, 75000],
+                            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                            borderRadius: 4
+                        }, {
+                            label: 'الإيرادات 2023',
+                            data: [35000, 38000, 40000, 42000, 45000, 48000, 50000, 52000, 55000, 58000, 60000, 62000],
+                            backgroundColor: 'rgba(148, 163, 184, 0.3)',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { family: 'Cairo' }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: function(value) {
+                                        return '$' + (value / 1000) + 'k';
+                                    },
+                                    color: '#64748b'
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#64748b'
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Kanban Board Initialization
+        function initializeKanban() {
+            const columns = document.querySelectorAll('.kanban-column');
+            
+            columns.forEach(column => {
+                column.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    const afterElement = getDragAfterElement(column, e.clientY);
+                    const draggable = document.querySelector('.dragging');
+                    if (draggable) {
+                        if (afterElement == null) {
+                            column.appendChild(draggable);
+                        } else {
+                            column.insertBefore(draggable, afterElement);
+                        }
+                    }
+                });
+            });
+
+            document.querySelectorAll('.kanban-card').forEach(card => {
+                card.addEventListener('dragstart', () => {
+                    card.classList.add('dragging');
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    updateColumnCounts();
+                });
+            });
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function updateColumnCounts() {
+            document.querySelectorAll('.kanban-column').forEach(column => {
+                const count = column.querySelectorAll('.kanban-card').length;
+                const countBadge = column.previousElementSibling.querySelector('span:last-child');
+                if (countBadge) {
+                    countBadge.textContent = count;
+                }
+            });
+        }
+
+        // Calendar Initialization
+        function initializeCalendar() {
+            const calendarDays = document.querySelectorAll('.calendar-day');
+            
+            calendarDays.forEach(day => {
+                day.addEventListener('click', () => {
+                    calendarDays.forEach(d => d.classList.remove('active'));
+                    day.classList.add('active');
+                    
+                    // Here you would typically load events for the selected day
+                    console.log('Selected date:', day.textContent);
+                });
+            });
+        }
+
+        // FAQ Toggle
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0)';
+            }
+        }
+
+        // Settings Functions
+        function saveSettings() {
+            showNotification('تم حفظ الإعدادات بنجاح');
+        }
+
+        // Logout Function
+        function logout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                showNotification('تم تسجيل الخروج بنجاح');
+                // Redirect to login or clear session
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            // ESC to close modals
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+                
+                // Close notifications panel
+                const panel = document.getElementById('notificationsPanel');
+                panel.classList.add('opacity-0', '-translate-x-full', 'pointer-events-none');
+            }
+
+            // Ctrl/Cmd + K for search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('globalSearch').focus();
+            }
+
+            // Ctrl/Cmd + / for quick action
+            if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                e.preventDefault();
+                openModal('quickActionModal');
+            }
+        });
+
+        // Real-time clock (optional)
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-SA', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            // You can display this in the header if needed
+        }
+
+        setInterval(updateClock, 1000);
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Randomly update some stats to simulate real-time data
+            if (currentPage === 'home') {
+                // Update active users count slightly
+                const activeUsersElement = document.querySelector('.glass-card:nth-child(2) h3');
+                if (activeUsersElement) {
+                    const current = parseInt(activeUsersElement.textContent.replace(',', ''));
+                    const variation = Math.floor(Math.random() * 10) - 5;
+                    activeUsersElement.textContent = (current + variation).toLocaleString();
+                }
+            }
+        }, 30000); // Every 30 seconds
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.remove('translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                sidebarOpen = false;
+            }
+        });
+
+        // Prevent form submission on enter for some forms
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
